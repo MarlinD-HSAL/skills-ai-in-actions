@@ -8,58 +8,19 @@ permissions:
 jobs:
   ask-ai:
     runs-on: ubuntu-latest
-
+  
     steps:
       - name: AI Inference
         id: ai-response
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          HTTP_STATUS=$(curl -sS -o response.json -w "%{http_code}" \
-            "https://models.github.ai/inference/chat/completions" \
-            -H "Accept: application/json" \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "model": "openai/gpt-4.1-nano",
-              "messages": [
-                {
-                  "role": "user",
-                  "content": "Give me a programming joke."
-                }
-              ]
-            }')
-
-          if [ "$HTTP_STATUS" -ne 200 ]; then
-            echo "Request failed with HTTP $HTTP_STATUS"
-            cat response.json
-            exit 1
-          fi
-
-          echo "Raw response body:"
-          cat response.json
-          echo
-
-          if ! jq -e . response.json > /dev/null 2>&1; then
-            echo "Response body is not valid JSON"
-            exit 1
-          fi
-
-          RESPONSE=$(jq -r '.choices[0].message.content' response.json)
-
-          {
-            echo "response<<EOF"
-            echo "$RESPONSE"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
+        uses: actions/ai-inference@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          model: openai/gpt-4.1-mini
+          prompt: |
+            Give me a programming joke.
+  
       - name: Display AI Response
-        env:
-          AI_RESPONSE: ${{ steps.ai-response.outputs.response }}
         run: |
-          {
-            echo "## 🤖 AI Response"
-            echo ""
-            echo "$AI_RESPONSE"
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "## 🤖 AI Response" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "${{ steps.ai-response.outputs.response }}" >> $GITHUB_STEP_SUMMARY
