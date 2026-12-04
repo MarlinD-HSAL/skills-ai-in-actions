@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: AI Inference
         id: ai-response
-        uses: actions/ai-inference@v2
+        uses: actions/ai-inference@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           model: openai/gpt-4.1-mini
