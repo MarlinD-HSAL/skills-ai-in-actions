@@ -1,29 +1,31 @@
 ## Step 1: Introduction to AI Actions
 
-In this exercise, you'll learn to integrate AI capabilities directly into your GitHub Actions workflows using GitHub Models. Let's start with understanding the key concepts and then straight to creating your first AI-powered workflow!
+In this exercise, you'll learn to integrate GitHub Copilot into your GitHub Actions workflows. Let's start with understanding the key concepts and then create your first AI-powered workflow!
 
-### 📖 Theory: GitHub Models in Actions
+### 📖 Theory: GitHub Copilot in Actions
 
-#### 🤖 What is GitHub Models?
+#### 🤖 What is GitHub Copilot CLI?
 
-**[GitHub Models](https://docs.github.com/github-models)** is a service that provides a curated catalog of AI models from leading providers. Among its many use cases, GitHub Models includes an inference API available at `https://models.github.ai/inference` that allows developers to integrate AI capabilities directly into their GitHub workflows and applications.
+GitHub Copilot CLI lets you use Copilot models from scripts and GitHub Actions. The [`actions/ai-inference`](https://github.com/actions/ai-inference) action runs prompts through the Copilot CLI.
 
-#### ⚙️ How GitHub Actions work with GitHub Models
+#### ⚙️ How GitHub Actions work with Copilot
 
-The [integration](https://docs.github.com/en/github-models/use-github-models/integrating-ai-models-into-your-development-workflow#using-ai-models-with-github-actions) between GitHub Actions and GitHub Models is designed to be seamless:
+Copilot CLI can authenticate in GitHub Actions using the built-in `GITHUB_TOKEN`:
 
-- 🔑 **Built-in Authentication**: The GitHub Actions built-in [`GITHUB_TOKEN`](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token#modifying-the-permissions-for-the-github_token) can be used to authorize calls to the GitHub Models service, eliminating the need for additional API keys or complex authentication setup with third party providers.
+- 🔑 **Authentication**: Set `COPILOT_GITHUB_TOKEN` to the workflow's `GITHUB_TOKEN`. Some accounts or organizations may require a Copilot-enabled personal access token instead.
 
-- 🔐 **Simple Permissions**: The [`models: read`](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token#modifying-the-permissions-for-the-github_token) permission grants the `GITHUB_TOKEN` access to the GitHub Models inference API for making AI requests.
+- 🔐 **Permission**: The `copilot-requests: write` permission lets `GITHUB_TOKEN` make Copilot requests. Organization repositories must also allow Copilot CLI usage billed to the organization.
 
-- 🎯 **Easy Integration**: The official [actions/ai-inference](https://github.com/actions/ai-inference) action provides a very simple path to using GitHub Models in GitHub Actions.
+- 🛠️ **Setup**: Copilot CLI is not preinstalled on GitHub-hosted runners, so install it before running the inference action.
+
+For personal repositories, or if your organization doesn't allow Copilot requests with `GITHUB_TOKEN`, create a fine-grained personal access token with the **Copilot Requests** permission and save it as the `COPILOT_GITHUB_TOKEN` Actions secret. The workflow uses that secret when available and otherwise falls back to `GITHUB_TOKEN`.
 
 > [!TIP]
 >
 > Want to dive deeper? Check out these resources:
 >
-> - 📖 [GitHub Models Documentation](https://docs.github.com/en/github-models)
-> - ⚡ [Rate Limits](https://docs.github.com/en/github-models/use-github-models/prototyping-with-ai-models#rate-limits) and [Moving Beyond Free Limits](https://github.blog/changelog/2025-06-24-github-models-now-supports-moving-beyond-free-limits/) for GitHub Models
+> - 📖 [Automating tasks with Copilot CLI and GitHub Actions](https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-with-actions)
+> - ⚙️ [Using Copilot CLI in GitHub Actions with GITHUB_TOKEN](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli-in-actions)
 
 ### ⌨️ Activity: Create Your First AI Workflow
 
@@ -39,7 +41,7 @@ Let's create a simple workflow that we can trigger manually from the GitHub UI.
    ask-ai.yml
    ```
 
-1. Start by adding the workflow name, manual event trigger and required permissions:
+1. Start by adding the workflow name, manual event trigger and required permission:
 
    ```yaml
    name: Ask AI
@@ -47,7 +49,7 @@ Let's create a simple workflow that we can trigger manually from the GitHub UI.
      workflow_dispatch:
 
    permissions:
-     models: read
+     copilot-requests: write
    ```
 
    > ❗ **Caution:** Copy the contents as provided, as this exact workflow name (`Ask AI`) is required to progress to next steps of this exercise.
@@ -62,13 +64,22 @@ Let's create a simple workflow that we can trigger manually from the GitHub UI.
        runs-on: ubuntu-latest
 
        steps:
+         - name: Set up Node.js
+           uses: actions/setup-node@v6
+           with:
+             node-version: '24'
+
+         - name: Install Copilot CLI
+           run: npm install -g @github/copilot
+
          - name: AI Inference
            id: ai-response
-           uses: actions/ai-inference@v2
+           uses: actions/ai-inference@v3
            with:
-             token: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw %}
              prompt: |
                Give me a programming joke.
+           env:
+             COPILOT_GITHUB_TOKEN: {% raw %}${{ secrets.COPILOT_GITHUB_TOKEN || github.token }}{% endraw %}
 
          - name: Display AI Response
            run: |
@@ -104,7 +115,8 @@ Now let's test the workflow you just created to see AI in action!
   - Find the issue in the workflow and commit the changes again to `main` branch
   - Try running the workflow again
 - **No AI response**: Make sure the `id: ai-response` is set on the AI Inference step and referenced correctly in the Display step
-- **Permission errors**: Double-check that the `models: read` permission is properly configured in your workflow file
-- **Action not found**: Verify you're using the exact action name: `actions/ai-inference@v2`
+- **Permission errors**: Check that `copilot-requests: write` is configured and that your account or organization allows Copilot CLI use in Actions
+- **Copilot authentication errors**: Verify `COPILOT_GITHUB_TOKEN` is set to an authorized token
+- **Action not found**: Verify you're using the exact action name: `actions/ai-inference@v3`
 
 </details>
