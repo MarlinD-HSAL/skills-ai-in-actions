@@ -26,7 +26,7 @@ jobs:
         uses: actions/ai-inference@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          model: openai/gpt-4.1-mini
+          model: claude-sonnet-5
           prompt: |
             Give me a programming joke.
   
