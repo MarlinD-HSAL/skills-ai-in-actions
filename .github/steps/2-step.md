@@ -97,7 +97,7 @@ We'll follow the three-step pattern: gathering context from issue events, proces
              COPILOT_GITHUB_TOKEN: {% raw %}${{ secrets.COPILOT_GITHUB_TOKEN || github.token }}{% endraw %}
    ```
 
-   > 🪧 **Note:** The **`max-tokens`** parameter is used to control the maximum length of the response. Low values could mean the response is cut off halway.
+   > 🪧 **Note:** The v3 action does not expose a maximum-token input, so keep the prompt focused to get a concise response.
 
 1. Now let's add a step that will post the issue comment using the `ai-inference` `response` output:
 

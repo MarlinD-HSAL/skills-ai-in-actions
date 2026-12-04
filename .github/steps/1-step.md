@@ -82,10 +82,12 @@ Let's create a simple workflow that we can trigger manually from the GitHub UI.
              COPILOT_GITHUB_TOKEN: {% raw %}${{ secrets.COPILOT_GITHUB_TOKEN || github.token }}{% endraw %}
 
          - name: Display AI Response
+           env:
+             RESPONSE_FILE: {% raw %}${{ steps.ai-response.outputs.response-file }}{% endraw %}
            run: |
-             echo "## 🤖 AI Response" >> $GITHUB_STEP_SUMMARY
-             echo "" >> $GITHUB_STEP_SUMMARY
-             echo "{% raw %}${{ steps.ai-response.outputs.response }}{% endraw %}" >> $GITHUB_STEP_SUMMARY
+             echo "## 🤖 AI Response" >> "$GITHUB_STEP_SUMMARY"
+             echo "" >> "$GITHUB_STEP_SUMMARY"
+             cat "$RESPONSE_FILE" >> "$GITHUB_STEP_SUMMARY"
    ```
 
    > ❗ **Caution:** Be mindful of YAML formatting! GitHub's file editor will show red underlines for certain YAML errors.
