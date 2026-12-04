@@ -10,6 +10,17 @@ jobs:
     runs-on: ubuntu-latest
   
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
       - name: AI Inference
         id: ai-response
         uses: actions/ai-inference@v3
