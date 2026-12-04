@@ -12,14 +12,35 @@ jobs:
     steps:
       - name: AI Inference
         id: ai-response
-        uses: actions/ai-inference@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          prompt: |
-            Give me a programming joke.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RESPONSE=$(curl -fsSL "https://models.github.ai/inference/chat/completions" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "model": "openai/gpt-4.1-nano",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Give me a programming joke."
+                }
+              ]
+            }' | jq -r '.choices[0].message.content')
+
+          {
+            echo "response<<EOF"
+            echo "$RESPONSE"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Display AI Response
+        env:
+          AI_RESPONSE: ${{ steps.ai-response.outputs.response }}
         run: |
-          echo "## 🤖 AI Response" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "${{ steps.ai-response.outputs.response }}" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## 🤖 AI Response"
+            echo ""
+            echo "$AI_RESPONSE"
+          } >> "$GITHUB_STEP_SUMMARY"
